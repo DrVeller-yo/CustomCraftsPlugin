@@ -1,0 +1,66 @@
+# CustomCraftsPlugin configuration
+# Edit values and run /customcrafts reload to apply.
+
+settings:
+  # Language used for default messages (ru or en).
+  language: ru
+  # Enable embedded web server for creating recipes.
+  web-enabled: true
+  # Web server bind host.
+  web-host: 0.0.0.0
+  # Web server port.
+  web-port: 8080
+  # Automatically register recipes from this config on enable/reload.
+  auto-register-recipes: true
+  # Remove recipes that are no longer present in config on reload.
+  remove-missing-on-reload: false
+  # Debug logging.
+  debug: false
+  # Prefix for all recipe keys created via website.
+  recipe-key-prefix: customcrafts
+
+messages:
+  prefix: "&6[CustomCrafts]&r "
+  no-permission: "&cУ вас нет прав на эту команду."
+  reloaded: "&aКонфигурация и рецепты перезагружены."
+  recipe-registered: "&aРецепт &e{key}&a зарегистрирован."
+  recipe-removed: "&aРецепт &e{key}&a удалён."
+  recipe-not-found: "&cРецепт &e{key}&c не найден."
+  invalid-material: "&cНеизвестный материал: &e{material}&c."
+  invalid-usage: "&cИспользование: &e{usage}"
+  web-started: "&aВеб-сервер запущен: &e{url}"
+  web-stopped: "&cВеб-сервер остановлен."
+  web-failed: "&cНе удалось запустить веб-сервер: &e{error}"
+  recipe-info-header: "&6Рецепт &e{key}&6:"
+  recipe-info-type: "  &7Тип: &f{type}"
+  recipe-info-result: "  &7Результат: &f{result} x{amount}"
+  recipe-info-input: "  &7Вход: &f{input}"
+
+# Custom recipes created by this plugin.
+# You can edit them here. Types:
+# shaped, shapeless, furnace, blasting, smoking, campfire, stonecutting,
+# smithing_transform, transmute
+recipes: []
+
+# Example recipe (commented):
+# recipes:
+#   - key: example_sword
+#     type: shaped
+#     result: DIAMOND_SWORD
+#     amount: 1
+#     shape:
+#       - "DDD"
+#       - " S "
+#       - " S "
+#     ingredients:
+#       D: DIAMOND
+#       S: STICK
+#     group: customcrafts
+#   - key: iron_to_gold
+#     type: furnace
+#     result: GOLD_INGOT
+#     amount: 1
+#     input: IRON_INGOT
+#     experience: 0.7
+#     cooking-time: 200
+#     group: customcrafts
