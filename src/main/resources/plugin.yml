@@ -1,0 +1,21 @@
+name: CustomCraftsPlugin
+version: ${version}
+main: com.customcrafts.plugin.CustomCraftsPlugin
+api-version: '26.4'
+description: Edit existing recipes in-game and create new ones via web UI.
+author: CustomCrafts
+website: https://github.com/DrVeller-yo/CustomCraftsPlugin
+commands:
+  customcrafts:
+    description: Manage recipes and plugin settings.
+    usage: /customcrafts <reload|list|info|remove|result|ingredient|web>
+    aliases: [cc, recipes, recipe]
+    permission: customcrafts.use
+permissions:
+  customcrafts.use:
+    description: Use basic recipe commands.
+    default: true
+  customcrafts.admin:
+    description: Admin recipe management.
+    default: op
+">

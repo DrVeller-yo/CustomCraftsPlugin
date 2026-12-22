@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CustomCrafts — создание рецептов</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#f59e0b; --text:#e2e8f0; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:20px 24px; background:#111827; border-bottom:1px solid #334155; }
+    header h1 { margin:0; font-size:22px; }
+    header p { margin:4px 0 0; color:var(--muted); font-size:14px; }
+    .container { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    @media (max-width:900px){ .container{grid-template-columns:1fr;} }
+    .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:18px; }
+    .card h2 { margin:0 0 14px; font-size:18px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:var(--text); font-size:14px; }
+    textarea { min-height:160px; font-family:monospace; }
+    button { padding:9px 14px; border:none; border-radius:8px; background:var(--accent); color:#111827; font-weight:600; cursor:pointer; margin-top:12px; }
+    button.secondary { background:#334155; color:var(--text); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .chip { background:#334155; padding:4px 8px; border-radius:6px; font-size:12px; }
+    .status { margin-top:10px; font-size:13px; color:var(--muted); }
+    .ok { color:#4ade80; }
+    .err { color:#f87171; }
+    .shape-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    .shape-grid input { text-align:center; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>CustomCrafts — создание рецептов</h1>
+  <p>Создавайте новые рецепты и получайте YAML для config.yml или отправляйте их сразу на сервер.</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>Новый рецепт</h2>
+    <label>Тип рецепта</label>
+    <select id="type">
+      <option value="shaped">shaped (с формой)</option>
+      <option value="shapeless">shapeless (без формы)</option>
+      <option value="furnace">furnace (печь)</option>
+      <option value="blasting">blasting (взрывная печь)</option>
+      <option value="smoking">smoking (коптильня)</option>
+      <option value="campfire">campfire (костёр)</option>
+      <option value="stonecutting">stonecutting (камнерез)</option>
+      <option value="smithing_transform">smithing_transform (ковка)</option>
+      <option value="transmute">transmute (преобразование)</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Ключ (имя)</label>
+        <input id="key" placeholder="my_recipe" />
+      </div>
+      <div>
+        <label>Результат (материал)</label>
+        <select id="result"></select>
+      </div>
+    </div>
+    <label>Количество результата</label>
+    <input id="amount" type="number" min="1" value="1" />
+
+    <div id="shaped-fields">
+      <label>Форма (3 строки по 3 символа)</label>
+      <div class="shape-grid">
+        <input id="s0" value="AAA" maxlength="3" />
+        <input id="s1" value="   " maxlength="3" />
+        <input id="s2" value="   " maxlength="3" />
+      </div>
+      <label>Ингредиенты (символ: материал)</label>
+      <div id="ingredients"></div>
+      <button class="secondary" id="addIng" type="button">Добавить ингредиент</button>
+    </div>
+
+    <div id="shapeless-fields" style="display:none">
+      <label>Ингредиенты (материалы через запятую)</label>
+      <input id="shapelessList" placeholder="STONE, STONE, STICK" />
+    </div>
+
+    <div id="cooking-fields" style="display:none">
+      <label>Входной материал</label>
+      <select id="input"></select>
+      <div class="row">
+        <div>
+          <label>Опыт (XP)</label>
+          <input id="exp" type="number" step="0.1" value="0.7" />
+        </div>
+        <div>
+          <label>Время готовки (тики)</label>
+          <input id="cooktime" type="number" value="200" />
+        </div>
+      </div>
+    </div>
+
+    <div id="stonecutting-fields" style="display:none">
+      <label>Входной материал</label>
+      <select id="scInput"></select>
+    </div>
+
+    <div id="smithing-fields" style="display:none">
+      <label>Шаблон</label>
+      <select id="template"></select>
+      <label>Основа</label>
+      <select id="base"></select>
+      <label>Добавка</label>
+      <select id="addition"></select>
+    </div>
+
+    <div id="transmute-fields" style="display:none">
+      <label>Вход (материал)</label>
+      <select id="tInput"></select>
+      <label>Материал преобразования</label>
+      <select id="tMaterial"></select>
+    </div>
+
+    <label>Группа (необязательно)</label>
+    <input id="group" placeholder="customcrafts" />
+
+    <div class="row">
+      <button id="generate" type="button">Сгенерировать YAML</button>
+      <button id="submit" type="button" class="secondary">Отправить на сервер</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>YAML для config.yml</h2>
+    <textarea id="yaml" readonly></textarea>
+    <button id="copy" type="button" class="secondary">Копировать</button>
+
+    <h2 style="margin-top:18px">Рецепты на сервере</h2>
+    <div id="existing" class="chips"></div>
+    <button id="refresh" type="button" class="secondary">Обновить список</button>
+  </div>
+</div>
+
+<script>
+const typeSel = document.getElementById('type');
+const status = document.getElementById('status');
+const resultSel = document.getElementById('result');
+const inputSel = document.getElementById('input');
+const scInput = document.getElementById('scInput');
+const templateSel = document.getElementById('template');
+const baseSel = document.getElementById('base');
+const additionSel = document.getElementById('addition');
+const tInput = document.getElementById('tInput');
+const tMaterial = document.getElementById('tMaterial');
+
+const fields = {
+  shaped: document.getElementById('shaped-fields'),
+  shapeless: document.getElementById('shapeless-fields'),
+  cooking: document.getElementById('cooking-fields'),
+  stonecutting: document.getElementById('stonecutting-fields'),
+  smithing: document.getElementById('smithing-fields'),
+  transmute: document.getElementById('transmute-fields'),
+};
+
+function cookingTypes(t){ return ['furnace','blasting','smoking','campfire'].includes(t); }
+
+function updateFields(){
+  const t = typeSel.value;
+  Object.values(fields).forEach(f=>f.style.display='none');
+  if (t === 'shaped') fields.shaped.style.display='block';
+  else if (t === 'shapeless') fields.shapeless.style.display='block';
+  else if (cookingTypes(t)) fields.cooking.style.display='block';
+  else if (t === 'stonecutting') fields.stonecutting.style.display='block';
+  else if (t === 'smithing_transform') fields.smithing.style.display='block';
+  else if (t === 'transmute') fields.transmute.style.display='block';
+}
+typeSel.addEventListener('change', updateFields);
+updateFields();
+
+async function loadMaterials(){
+  try {
+    const r = await fetch('/api/materials');
+    const mats = await r.json();
+    [resultSel,inputSel,scInput,templateSel,baseSel,additionSel,tInput,tMaterial].forEach(sel=>{
+      sel.innerHTML = '';
+      mats.forEach(m=>{
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m;
+        sel.appendChild(o);
+      });
+    });
+    // defaults
+    resultSel.value = 'DIAMOND_SWORD';
+    inputSel.value = 'IRON_INGOT';
+    scInput.value = 'STONE';
+    templateSel.value = 'NETHERITE_UPGRADE_SMITHING_TEMPLATE';
+    baseSel.value = 'DIAMOND_SWORD';
+    additionSel.value = 'NETHERITE_INGOT';
+    tInput.value = 'IRON_INGOT';
+    tMaterial.value = 'GOLD_INGOT';
+  } catch(e){
+    status.textContent = 'Не удалось загрузить материалы (сервер недоступен).';
+    status.className = 'status err';
+  }
+}
+loadMaterials();
+
+// ingredients dynamic
+const ingContainer = document.getElementById('ingredients');
+function addIngRow(sym='A', mat='STONE'){
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<div><input class="sym" value="${sym}" maxlength="1" /></div><div><select class="mat"></select></div>`;
+  ingContainer.appendChild(row);
+  const sel = row.querySelector('.mat');
+  // populate from resultSel options
+  Array.from(resultSel.options).forEach(o=>{
+    const opt = document.createElement('option'); opt.value=o.value; opt.textContent=o.value; sel.appendChild(opt);
+  });
+  sel.value = mat;
+}
+document.getElementById('addIng').addEventListener('click', ()=>addIngRow());
+addIngRow('A','DIAMOND');
+addIngRow('S','STICK');
+
+function getIngredientsMap(){
+  const m = {};
+  ingContainer.querySelectorAll('.row').forEach(row=>{
+    const sym = row.querySelector('.sym').value.trim();
+    const mat = row.querySelector('.mat').value;
+    if (sym) m[sym] = mat;
+  });
+  return m;
+}
+
+function buildDefinition(){
+  const t = typeSel.value;
+  const def = {
+    key: document.getElementById('key').value.trim(),
+    type: t,
+    result: resultSel.value,
+    amount: parseInt(document.getElementById('amount').value||'1',10),
+    group: document.getElementById('group').value.trim()
+  };
+  if (t === 'shaped') {
+    def.shape = [
+      document.getElementById('s0').value,
+      document.getElementById('s1').value,
+      document.getElementById('s2').value
+    ];
+    def.ingredients = getIngredientsMap();
+  } else if (t === 'shapeless') {
+    def['ingredient-list'] = document.getElementById('shapelessList').value.split(',').map(s=>s.trim()).filter(Boolean);
+  } else if (cookingTypes(t)) {
+    def.input = inputSel.value;
+    def.experience = parseFloat(document.getElementById('exp').value||'0');
+    def['cooking-time'] = parseInt(document.getElementById('cooktime').value||'200',10);
+  } else if (t === 'stonecutting') {
+    def.input = scInput.value;
+  } else if (t === 'smithing_transform') {
+    def.template = templateSel.value;
+    def.base = baseSel.value;
+    def.addition = additionSel.value;
+  } else if (t === 'transmute') {
+    def['transmute-input'] = tInput.value;
+    def['transmute-material'] = tMaterial.value;
+  }
+  return def;
+}
+
+function toYaml(def){
+  let y = '';
+  y += '  - key: ' + def.key + '\n';
+  y += '    type: ' + def.type + '\n';
+  y += '    result: ' + def.result + '\n';
+  y += '    amount: ' + def.amount + '\n';
+  if (def.shape) {
+    y += '    shape:\n';
+    def.shape.forEach(s=>{ y += '      - "' + s + '"\n'; });
+    y += '    ingredients:\n';
+    Object.entries(def.ingredients).forEach(([k,v])=>{ y += '      ' + k + ': ' + v + '\n'; });
+  }
+  if (def['ingredient-list']) {
+    y += '    ingredients-list:\n';
+    def['ingredient-list'].forEach(m=>{ y += '      - ' + m + '\n'; });
+  }
+  if (def.input) {
+    y += '    input: ' + def.input + '\n';
+    if (def.experience !== undefined) y += '    experience: ' + def.experience + '\n';
+    if (def['cooking-time'] !== undefined) y += '    cooking-time: ' + def['cooking-time'] + '\n';
+  }
+  if (def.type === 'stonecutting' && def.input) {
+    // already
+  }
+  if (def.template) {
+    y += '    template: ' + def.template + '\n';
+    y += '    base: ' + def.base + '\n';
+    y += '    addition: ' + def.addition + '\n';
+  }
+  if (def['transmute-input']) {
+    y += '    transmute-input: ' + def['transmute-input'] + '\n';
+    y += '    transmute-material: ' + def['transmute-material'] + '\n';
+  }
+  if (def.group) y += '    group: ' + def.group + '\n';
+  return y;
+}
+
+document.getElementById('generate').addEventListener('click', ()=>{
+  const def = buildDefinition();
+  document.getElementById('yaml').value = toYaml(def);
+  status.textContent = 'YAML сгенерирован.';
+  status.className = 'status ok';
+});
+
+document.getElementById('submit').addEventListener('click', async ()=>{
+  const def = buildDefinition();
+  try {
+    const r = await fetch('/api/recipes', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(def)
+    });
+    const j = await r.json();
+    if (j.ok) {
+      status.textContent = 'Рецепт отправлен: ' + j.key;
+      status.className = 'status ok';
+      refreshExisting();
+    } else {
+      status.textContent = 'Ошибка: ' + (j.error||'unknown');
+      status.className = 'status err';
+    }
+  } catch(e){
+    status.textContent = 'Сервер недоступен. Скопируйте YAML в config.yml.';
+    status.className = 'status err';
+  }
+});
+
+document.getElementById('copy').addEventListener('click', ()=>{
+  const ta = document.getElementById('yaml');
+  ta.select();
+  document.execCommand('copy');
+  status.textContent = 'Скопировано.';
+  status.className = 'status ok';
+});
+
+async function refreshExisting(){
+  try {
+    const r = await fetch('/api/recipes');
+    const list = await r.json();
+    const box = document.getElementById('existing');
+    box.innerHTML = '';
+    list.forEach(item=>{
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = item.key + ' (' + item.type + ')';
+      box.appendChild(chip);
+    });
+  } catch(e) {}
+}
+document.getElementById('refresh').addEventListener('click', refreshExisting);
+refreshExisting();
+</script>
+</body>
+</html>
